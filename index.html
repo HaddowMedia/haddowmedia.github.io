@@ -639,6 +639,20 @@ html.fm-open, html.fm-open body{overflow:hidden}
 .fm-pk .ex{display:flex; gap:10px; flex-wrap:wrap}
 .fm-pk .ex button{display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--ink); color:var(--ink); padding:6px 12px 6px 6px; cursor:pointer; font:500 14px var(--body); text-align:left; max-width:100%}
 .fm-pk .ex img{width:64px; height:40px; object-fit:cover; flex:none}
+.slots{margin:0 0 26px; border:1px solid var(--line); padding:16px 16px 18px; background:color-mix(in srgb, var(--card) 70%, transparent)}
+.slots-top{display:flex; justify-content:space-between; align-items:center; gap:12px}
+.slots-k{display:inline-flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--red)}
+.slots-yr{font-size:12px; letter-spacing:.14em; color:var(--muted)}
+.live{width:8px; height:8px; border-radius:50%; background:var(--red); box-shadow:0 0 0 0 color-mix(in srgb, var(--red) 60%, transparent); animation:livepulse 2s ease-out infinite}
+@keyframes livepulse{70%{box-shadow:0 0 0 8px transparent} 100%{box-shadow:0 0 0 0 transparent}}
+.slots-lede{margin:10px 0 14px; color:var(--muted); font-size:15px} .slots-lede b{color:var(--ink); font-weight:600}
+.slots-cal{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px}
+@media (min-width:700px){ .slots-cal{grid-template-columns:repeat(12,minmax(0,1fr))} }
+.slots-cal > *{display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 2px 8px; border:1px solid var(--line); font:500 12px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); background:transparent; text-decoration:none; opacity:.55}
+.slots-cal > * small{font-size:9px; letter-spacing:.1em}
+.slots-cal a.open{opacity:1; color:var(--red-ink); background:var(--red); border-color:var(--red); cursor:pointer; transition:transform .2s, box-shadow .2s}
+.slots-cal a.open:hover{transform:translateY(-2px); box-shadow:0 6px 16px color-mix(in srgb, var(--red) 35%, transparent)}
+@media (prefers-reduced-motion: reduce){ .live{animation:none} }
 .keepsake{margin-top:22px; border:1px solid var(--line); border-left:3px solid var(--red); padding:14px 16px; display:flex; flex-direction:column; gap:6px}
 .keepsake .mono{color:var(--red); font-size:12px; letter-spacing:.1em; text-transform:uppercase}
 .keepsake p{margin:0; color:var(--muted); font-size:15px} .keepsake b{color:var(--ink)}
@@ -809,6 +823,11 @@ footer .btn:hover{background:var(--frame-ink); color:var(--frame)}
   <section class="act-body">
     <div class="wrap">
       <p class="hire-intro reveal">Grandad&#8217;s tales at the kitchen table. The history in the walls of your building. The reason your business exists. Haddow Media is a UK documentary studio that finds the story, films it with care and gives you something to keep. <b>Whose story should we tell?</b></p>
+      <div class="slots reveal" id="slots" aria-labelledby="slots-h">
+        <div class="slots-top"><span class="mono slots-k"><i class="live" aria-hidden="true"></i>Slots available</span><span class="mono slots-yr" id="slots-yr">2027</span></div>
+        <p id="slots-h" class="slots-lede">We film in dedicated blocks. Open so far: <b id="slots-list">March and September 2027</b>. More dates are added through the year.</p>
+        <div class="slots-cal" id="slots-cal" role="list"></div>
+      </div>
       <div class="rail-head pkgs-nav">
         <span class="count" id="pkg-count"><b>01</b> / 02 · swipe</span>
         <div class="rail-nav"><button type="button" data-rail="pkgs" data-dir="-1" aria-label="Previous package">&larr;</button><button type="button" data-rail="pkgs" data-dir="1" aria-label="Next package">&rarr;</button></div>
@@ -840,7 +859,7 @@ footer .btn:hover{background:var(--frame-ink); color:var(--frame)}
       </div>
 
       <ol class="steps">
-        <li><span class="num">1</span><b>Book</b><p>Pay the 50% deposit securely by card. It reserves your package and your place in our schedule.</p></li>
+        <li><span class="num">1</span><b>Book</b><p>Pay the 50% deposit securely by card. It reserves your package and your filming slot.</p></li>
         <li><span class="num">2</span><b>Brief</b><p>Send us the story using the form below. We reply within a few days to agree dates and the plan.</p></li>
         <li><span class="num">3</span><b>Deliver</b><p>You approve the final cut, pay the balance, and get the film in the formats you need.</p></li>
       </ol>
@@ -855,6 +874,9 @@ footer .btn:hover{background:var(--frame-ink); color:var(--frame)}
             <option>Place — a film about somewhere</option>
             <option>Something else</option>
           </select>
+        </label>
+        <label>Preferred filming slot
+          <select id="f-slot" name="slot"></select>
         </label>
         <label>When do you need the finished film?
           <select id="f-when" name="when">
@@ -1560,7 +1582,7 @@ footer .btn:hover{background:var(--frame-ink); color:var(--frame)}
     }
     err.hidden = true;
     if(document.getElementById('f-honey').value) return;
-    const text = 'Hi Haddow Media,\n\nI’d like to commission a film.\n\nType: '+v('f-pkg')+'\nNeeded: '+whenText(v)+'\nBudget: '+v('f-budget')+'\nKeepsake Edition: '+(document.getElementById('f-keep').checked?'Yes':'No')+
+    const text = 'Hi Haddow Media,\n\nI’d like to commission a film.\n\nType: '+v('f-pkg')+'\nFilming slot: '+v('f-slot')+'\nNeeded: '+whenText(v)+'\nBudget: '+v('f-budget')+'\nKeepsake Edition: '+(document.getElementById('f-keep').checked?'Yes':'No')+
       '\n\nThe story:\n'+v('f-story')+'\n\n'+v('f-name')+'\n'+v('f-email');
     document.getElementById('composed-text').textContent = text;
     document.getElementById('mail-enq').href = 'mailto:'+EMAIL+'?subject='+encodeURIComponent('Film commission: '+v('f-pkg'))+'&body='+encodeURIComponent(text);
@@ -1571,7 +1593,7 @@ footer .btn:hover{background:var(--frame-ink); color:var(--frame)}
       method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json'},
       body: JSON.stringify({
         _subject:'New film enquiry: '+v('f-pkg')+' from '+v('f-name'), _template:'table', _replyto:v('f-email'), _captcha:'false',
-        Name:v('f-name'), Email:v('f-email'), 'Type of film':v('f-pkg'), 'Needed':whenText(v), Budget:v('f-budget'), 'Keepsake Edition':(document.getElementById('f-keep').checked?'Yes, interested':'No'), Story:v('f-story')
+        Name:v('f-name'), Email:v('f-email'), 'Type of film':v('f-pkg'), 'Filming slot':v('f-slot'), 'Needed':whenText(v), Budget:v('f-budget'), 'Keepsake Edition':(document.getElementById('f-keep').checked?'Yes, interested':'No'), Story:v('f-story')
       })
     }).then(r=>r.json().then(j=>({ok:r.ok, j}))).then(({ok,j})=>{
       if(!ok || String(j.success)!=='true') throw new Error(j.message||'send failed');
@@ -1609,5 +1631,24 @@ footer .btn:hover{background:var(--frame-ink); color:var(--frame)}
   function setGrain(){ document.body.classList.toggle('no-grain', !grainOn); g.textContent = 'Film grain: '+(grainOn?'on':'off'); }
   setGrain();
   g.addEventListener('click',()=>{ grainOn=!grainOn; setGrain(); try{ localStorage.setItem('grain', grainOn?'on':'off'); }catch(_){} });
+})();
+
+/* filming slots: add a month here ('YYYY-MM') when holiday is booked; the calendar, sentence and form all follow */
+(function(){
+  const SLOTS = ['2027-03','2027-09'];
+  const YEAR = 2027;
+  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const cal = document.getElementById('slots-cal'), sel = document.getElementById('f-slot'), list = document.getElementById('slots-list');
+  if(!cal || !sel) return;
+  const open = SLOTS.filter(k=>+k.slice(0,4)===YEAR).map(k=>+k.slice(5)-1);
+  document.getElementById('slots-yr').textContent = YEAR;
+  const names = open.map(i=>FULL[i]);
+  list.textContent = (names.length>1 ? names.slice(0,-1).join(', ')+' and '+names[names.length-1] : names[0]||'none yet')+' '+YEAR;
+  cal.innerHTML = M.map((m,i)=> open.includes(i)
+    ? '<a class="open" role="listitem" href="#enquiry" data-slot="'+FULL[i]+' '+YEAR+'" aria-label="'+FULL[i]+' '+YEAR+': slots available, enquire">'+m+'<small>Open</small></a>'
+    : '<span role="listitem" aria-label="'+FULL[i]+' '+YEAR+': not available">'+m+'<small>&mdash;</small></span>').join('');
+  sel.innerHTML = names.map(n=>'<option>'+n+' '+YEAR+'</option>').join('') + '<option>Flexible / a later slot</option>';
+  cal.addEventListener('click', e=>{ const a = e.target.closest('a.open'); if(a) sel.value = a.dataset.slot; });
 })();
 </script>
